@@ -1,0 +1,715 @@
+﻿<!DOCTYPE html>
+<html lang="fa" dir="rtl">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>گواهی رسمی برگ سبز</title>
+  <!-- فونت خوشنویسی -->
+  <link href="https://cdn.jsdelivr.net/gh/rastikerdar/vazir-font@v30.0.0/dist/font-face.css" rel="stylesheet" />
+  <link href="https://fonts.googleapis.com/css2?family=Noto+Nastaliq+Urdu:wght@400;700&display=swap" rel="stylesheet">
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js"></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
+  <script src="https://html2canvas.hertzen.com/dist/html2canvas.min.js"></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/jszip/3.10.1/jszip.min.js"></script>
+
+  <style>
+    :root {
+      --gold: #d4af37;
+      --gold-dark: #b8972e;
+      --green: #0a5a0a;
+      --card: #ffffff;
+      --shadow: 0 16px 40px rgba(0,0,0,0.16);
+      --a5-width: 148mm;
+      --a5-height: 210mm;
+      --border-radius: 34px;
+      --bg-opacity: 0.12;
+    }
+    * { box-sizing: border-box; margin:0; padding:0; }
+    body {
+      font-family: 'Vazir', Tahoma, sans-serif;
+      background: url('https://images.unsplash.com/photo-1506784365847-bbad939e9335?auto=format&fit=crop&w=800&q=80') no-repeat center center fixed;
+      background-size: cover;
+      min-height: 100vh;
+      color: #222;
+      padding: 15px;
+      position: relative;
+      overflow-x: hidden;
+    }
+    body::before {
+      content: '';
+      position: absolute;
+      top: 0; left: 0; right: 0; bottom: 0;
+      background: linear-gradient(135deg, rgba(255,255,255,0.96), rgba(248,252,248,0.92));
+      z-index: -1;
+    }
+
+    .container { max-width: 600px; margin: 0 auto; }
+
+    /* قاب طلایی لوکس */
+    .frame {
+      background: var(--card);
+      border: 3px double var(--gold);
+      border-radius: var(--border-radius);
+      padding: 32px;
+      margin: 22px 0;
+      box-shadow: var(--shadow);
+      position: relative;
+      overflow: hidden;
+      background: linear-gradient(145deg, #fdfdfd, #f3f3f3);
+      transition: all 0.4s ease;
+    }
+    .frame:hover { transform: translateY(-6px); box-shadow: 0 20px 50px rgba(0,0,0,0.2); }
+
+    .frame::before {
+      content: '';
+      position: absolute;
+      top: 0; left: 0; right: 0;
+      height: 6px;
+      background: linear-gradient(90deg, transparent, var(--gold), var(--gold-dark), var(--gold), transparent);
+      border-radius: var(--border-radius) var(--border-radius) 0 0;
+      box-shadow: 0 0 12px rgba(212,175,55,0.6);
+    }
+
+    .frame::after {
+      content: '◆';
+      position: absolute;
+      top: 14px; left: 50%;
+      transform: translateX(-50%);
+      font-size: 2em;
+      color: var(--gold);
+      text-shadow: 0 0 15px rgba(212,175,55,0.7);
+      animation: pulse 2s infinite;
+    }
+
+    h1 {
+      text-align: center;
+      color: var(--green);
+      font-size: 2.3em;
+      margin: 28px 0 16px;
+      font-weight: 900;
+      text-shadow: 0 3px 12px rgba(10,90,10,0.15), 0 0 8px rgba(212,175,55,0.3);
+      letter-spacing: 1px;
+      font-family: 'Noto Nastaliq Urdu', serif;
+    }
+
+    .creator {
+      text-align: center;
+      color: #555;
+      font-size: 0.85em;
+      margin-top: -10px;
+      margin-bottom: 20px;
+      font-weight: 500;
+      font-family: 'Noto Nastaliq Urdu', serif;
+    }
+
+    .upload-box {
+      border: 3px dashed var(--gold);
+      border-radius: 24px;
+      padding: 40px;
+      text-align: center;
+      background: rgba(255,255,255,0.9);
+      cursor: pointer;
+      transition: all 0.5s ease;
+      margin-bottom: 20px;
+    }
+    .upload-box:hover {
+      background: rgba(212,175,55,0.18);
+      border-color: var(--gold-dark);
+      transform: scale(1.02);
+      box-shadow: 0 0 25px rgba(212,175,55,0.4);
+    }
+    .upload-box img {
+      width: 100%;
+      max-height: 230px;
+      object-fit: contain;
+      border-radius: 20px;
+      margin-top: 18px;
+      box-shadow: 0 10px 30px rgba(0,0,0,0.2);
+      border: 3px solid var(--gold);
+    }
+
+    .input-group {
+      margin: 18px 0;
+      position: relative;
+    }
+    .input-group label {
+      display: block;
+      margin-bottom: 10px;
+      color: var(--green);
+      font-weight: 700;
+      font-size: 0.98em;
+      padding-right: 28px;
+      font-family: 'Noto Nastaliq Urdu', serif;
+    }
+    .input-group label::before {
+      content: 'Edit';
+      position: absolute;
+      right: 0;
+      color: var(--gold);
+      font-size: 1.1em;
+    }
+    .input-group input, .input-group textarea {
+      width: 100%;
+      padding: 16px 16px 16px 44px;
+      border: 2.5px solid #e0e0e0;
+      border-radius: 18px;
+      font-family: 'Noto Nastaliq Urdu', serif;
+      font-size: 16px;
+      background: #fafafa;
+      transition: all 0.4s ease;
+    }
+    .input-group input:focus, .input-group textarea:focus {
+      outline: none;
+      border-color: var(--gold);
+      background: white;
+      box-shadow: 0 0 0 5px rgba(212,175,55,0.25), 0 0 20px rgba(212,175,55,0.15);
+    }
+
+    /* نوار شفافیت */
+    .slider-group {
+      margin: 20px 0;
+      text-align: center;
+    }
+    .slider-group label {
+      display: block;
+      margin-bottom: 10px;
+      color: var(--green);
+      font-weight: 700;
+      font-size: 1em;
+      font-family: 'Noto Nastaliq Urdu', serif;
+    }
+    input[type="range"] {
+      width: 100%;
+      height: 8px;
+      border-radius: 5px;
+      background: #ddd;
+      outline: none;
+      -webkit-appearance: none;
+    }
+    input[type="range"]::-webkit-slider-thumb {
+      -webkit-appearance: none;
+      width: 20px;
+      height: 20px;
+      border-radius: 50%;
+      background: var(--gold);
+      cursor: pointer;
+      box-shadow: 0 0 10px rgba(212,175,55,0.6);
+    }
+    .opacity-value {
+      display: inline-block;
+      margin-top: 8px;
+      font-weight: bold;
+      color: var(--green);
+      font-family: 'Noto Nastaliq Urdu', serif;
+    }
+
+    .btn {
+      background: linear-gradient(135deg, var(--green), #0f7a0f);
+      color: white;
+      border: none;
+      padding: 18px;
+      margin: 16px 0;
+      border-radius: 20px;
+      font-weight: bold;
+      font-size: 1.18em;
+      cursor: pointer;
+      width: 100%;
+      box-shadow: 0 10px 25px rgba(10,90,10,0.4);
+      position: relative;
+      overflow: hidden;
+      transition: all 0.4s ease;
+      text-transform: uppercase;
+      letter-spacing: 1px;
+      font-family: 'Noto Nastaliq Urdu', serif;
+    }
+    .btn::before {
+      content: '';
+      position: absolute;
+      top: 50%; left: 50%;
+      width: 0; height: 0;
+      background: rgba(255,255,255,0.3);
+      border-radius: 50%;
+      transform: translate(-50%, -50%);
+      transition: width 0.6s, height 0.6s;
+    }
+    .btn:active::before { width: 300px; height: 300px; }
+    .btn:hover { transform: translateY(-5px); box-shadow: 0 15px 35px rgba(10,90,10,0.5); }
+
+    /* پیش‌نمایش A5 */
+    .preview {
+      width: var(--a5-width);
+      height: var(--a5-height);
+      padding: 14mm 12mm;
+      margin: 25px auto;
+      background: white;
+      border: 4px double var(--gold);
+      border-radius: 12px;
+      box-shadow: 0 12px 35px rgba(0,0,0,0.22);
+      page-break-after: always;
+      position: relative;
+      overflow: hidden;
+      font-family: 'Noto Nastaliq Urdu', serif;
+      font-size: 12px;
+      line-height: 1.8;
+      background-size: cover;
+      background-position: center;
+      -webkit-print-color-adjust: exact;
+      print-color-adjust: exact;
+    }
+
+    .preview::before {
+      content: '';
+      position: absolute;
+      top: 0; left: 0; right: 0; bottom: 0;
+      background: rgba(255,255,255,var(--bg-opacity));
+      z-index: 0;
+      -webkit-print-color-adjust: exact;
+      print-color-adjust: exact;
+    }
+
+    .preview > * { position: relative; z-index: 1; }
+
+    /* سربرگ */
+    .header-top {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 6mm;
+      font-size: 11.5px;
+      font-weight: bold;
+      color: var(--green);
+    }
+    .header-left { text-align: left; }
+    .header-right { text-align: right; }
+    .header-logo {
+      width: 26mm;
+      height: 26mm;
+      object-fit: contain;
+      border-radius: 50%;
+      border: 2px solid var(--gold);
+      box-shadow: 0 4px 12px rgba(0,0,0,0.15);
+    }
+
+    .title-main {
+      text-align: center;
+      font-weight: bold;
+      color: var(--gold);
+      font-size: 16px;
+      margin: 8mm 0 5mm;
+    }
+
+    .sign-area {
+      text-align: center;
+      margin: 10mm 0 8mm;
+    }
+    .sign-photo {
+      width: 65%;
+      max-height: 38mm;
+      object-fit: contain;
+      margin: 0 auto;
+      display: block;
+      border-radius: 14px;
+      border: 2.5px solid var(--gold);
+      box-shadow: 0 6px 20px rgba(0,0,0,0.22);
+    }
+
+    @keyframes pulse { 0%, 100% { transform: translateX(-50%) scale(1); } 50% { transform: translateX(-50%) scale(1.15); } }
+
+    /* چاپ گروهی با پس‌زمینه */
+    @media print {
+      @page { size: A5 portrait; margin: 0; }
+      body * { visibility: hidden; }
+      #output, #output * { visibility: visible; }
+      #output {
+        position: absolute;
+        left: 0; top: 0; right: 0;
+        margin: 0 !important;
+        padding: 0 !important;
+      }
+      .preview {
+        width: 148mm !important;
+        height: 210mm !important;
+        margin: 0 !important;
+        page-break-after: always;
+        border: 4px double #d4af37 !important;
+        box-shadow: none !important;
+        border-radius: 0 !important;
+        padding: 12mm 10mm !important;
+        -webkit-print-color-adjust: exact !important;
+        print-color-adjust: exact !important;
+      }
+      .preview::before {
+        background: rgba(255,255,255,var(--bg-opacity)) !important;
+        -webkit-print-color-adjust: exact !important;
+        print-color-adjust: exact !important;
+      }
+    }
+
+    .float { animation: float 5s ease-in-out infinite; }
+    @keyframes float { 0%, 100% { transform: translateY(0); } 50% { transform: translateY(-8px); } }
+  </style>
+</head>
+<body>
+
+<div class="container">
+
+  <div class="frame float">
+    <h1>گواهی رسمی برگ سبز</h1>
+    <p class="creator">سازنده: حسین هادی پور</p>
+  </div>
+
+  <!-- آپلود امضا -->
+  <div class="frame">
+    <div class="upload-box" id="uploadBox">
+      <p>عکس مهر + امضا + اسم مدیر</p>
+      <input type="file" id="photoInput" accept="image/*" style="display:none;" />
+      <img id="photoPreview" src="" alt="" style="display:none;" />
+    </div>
+  </div>
+
+  <!-- آپلود لوگو -->
+  <div class="frame">
+    <div class="upload-box" id="logoBox">
+      <p>لوگو وزارت آموزش و پرورش</p>
+      <input type="file" id="logoInput" accept="image/*" style="display:none;" />
+      <img id="logoPreview" src="" alt="" style="display:none;" />
+    </div>
+  </div>
+
+  <!-- آپلود پس‌زمینه -->
+  <div class="frame">
+    <div class="upload-box" id="bgBox">
+      <p>عکس پس‌زمینه دلخواه</p>
+      <input type="file" id="bgInput" accept="image/*" style="display:none;" />
+      <img id="bgPreview" src="" alt="" style="display:none;" />
+    </div>
+
+    <div class="slider-group">
+      <label>شفافیت پس‌زمینه: <span id="opacityValue">88%</span></label>
+      <input type="range" id="opacitySlider" min="0" max="100" value="88" />
+    </div>
+  </div>
+
+  <!-- عنوان + متن + تاریخ + شماره -->
+  <div class="frame">
+    <div class="input-group">
+      <label>عنوان گواهی</label>
+      <input type="text" id="globalTitle" placeholder="گواهی حضور در کارگاه" />
+    </div>
+    <div class="input-group">
+      <label>متن اصلی</label>
+      <textarea id="globalText" placeholder="این گواهی به پاس حضور فعال..."></textarea>
+    </div>
+    <div class="input-group">
+      <label>تاریخ</label>
+      <input type="text" id="globalDate" placeholder="08/08/1404" />
+    </div>
+    <div class="input-group">
+      <label>شماره</label>
+      <input type="text" id="globalNumber" placeholder="37/14047934/2303" />
+    </div>
+  </div>
+
+  <!-- آپلود اکسل -->
+  <div class="frame">
+    <div class="upload-box" id="excelBox">
+      <p>فایل اکسل (XLSX یا CSV)</p>
+      <input type="file" id="excelInput" accept=".xlsx,.csv" style="display:none;" />
+    </div>
+    <small style="display:block; text-align:center; margin-top:12px; color:#666;">
+      فقط نام + کد → بقیه از فرم
+    </small>
+  </div>
+
+  <!-- دکمه‌ها -->
+  <div class="frame" style="text-align:center;">
+    <button class="btn" onclick="loadAndGenerate()">بارگذاری + تولید</button>
+    <button class="btn" onclick="printAll()">چاپ A5 (با پس‌زمینه)</button>
+    <button class="btn" onclick="downloadAllPDF()">دانلود PDF A5</button>
+    <button class="btn" onclick="downloadAllAsZIP()">دانلود همه در ZIP</button>
+  </div>
+
+  <!-- پیش‌نمایش -->
+  <div id="output"></div>
+
+  <!-- قالب A5 -->
+  <div id="template" style="display:none;">
+    <div class="preview">
+      <div class="header-top">
+        <div class="header-left">مدیریت آموزش و پرورش ناحیه ۳</div>
+        <img id="logoPhoto" src="" alt="لوگو" class="header-logo" />
+        <div class="header-right">وزارت آموزش و پرورش<br>جمهوری اسلامی ایران</div>
+      </div>
+
+      <div class="title-main">{{عنوان}}</div>
+
+      <table width="100%" style="margin:6mm 0; font-size:11px;">
+        <tr>
+          <td>شماره: <strong>{{شماره}}</strong></td>
+          <td style="text-align:left;">تاریخ: <strong>{{تاریخ}}</strong></td>
+        </tr>
+      </table>
+
+      <p style="text-align:justify; font-size:12.5px; margin:8mm 0; line-height:1.9;">
+        همکار گرامی: جناب آقای/سرکار خانم <strong>{{نام}}</strong><br>
+        کد پرسنلی: <strong>{{کد}}</strong><br><br>
+        با سلام و احترام<br><br>
+        {{متن}}<br><br>
+        امید است در پناه ایزد منان موفق باشید.
+      </p>
+
+      <div class="sign-area">
+        <img id="signPhoto" src="" alt="مهر و امضا" class="sign-photo" />
+      </div>
+
+      <hr style="border-top:2px dashed var(--gold); margin:10mm 0 6mm;">
+      <small style="display:block; text-align:center; color:#777; font-size:10.5px;">
+        آدرس: شیراز-خیابان مفتح – مدیریت آموزش و پرورش ناحیه ۳
+      </small>
+    </div>
+  </div>
+
+</div>
+
+<script>
+  const { jsPDF } = window.jspdf;
+  let people = [];
+  let signData = '';
+  let logoData = '';
+  let bgData = '';
+  let globalTitle = '', globalText = '', globalDate = '', globalNumber = '';
+  let bgOpacity = 0.12;
+
+  // آپلود امضا
+  const uploadBox = document.getElementById('uploadBox');
+  const photoInput = document.getElementById('photoInput');
+  const photoPreview = document.getElementById('photoPreview');
+
+  uploadBox.addEventListener('click', () => photoInput.click());
+  photoInput.addEventListener('change', e => {
+    const file = e.target.files[0];
+    if (file) {
+      const reader = new FileReader();
+      reader.onload = ev => {
+        signData = ev.target.result;
+        photoPreview.src = signData;
+        photoPreview.style.display = 'block';
+        uploadBox.querySelector('p').style.display = 'none';
+      };
+      reader.readAsDataURL(file);
+    }
+  });
+
+  // آپلود لوگو
+  const logoBox = document.getElementById('logoBox');
+  const logoInput = document.getElementById('logoInput');
+  const logoPreview = document.getElementById('logoPreview');
+
+  logoBox.addEventListener('click', () => logoInput.click());
+  logoInput.addEventListener('change', e => {
+    const file = e.target.files[0];
+    if (file) {
+      const reader = new FileReader();
+      reader.onload = ev => {
+        logoData = ev.target.result;
+        logoPreview.src = logoData;
+        logoPreview.style.display = 'block';
+        logoBox.querySelector('p').style.display = 'none';
+      };
+      reader.readAsDataURL(file);
+    }
+  });
+
+  // آپلود پس‌زمینه
+  const bgBox = document.getElementById('bgBox');
+  const bgInput = document.getElementById('bgInput');
+  const bgPreview = document.getElementById('bgPreview');
+
+  bgBox.addEventListener('click', () => bgInput.click());
+  bgInput.addEventListener('change', e => {
+    const file = e.target.files[0];
+    if (file) {
+      const reader = new FileReader();
+      reader.onload = ev => {
+        bgData = ev.target.result;
+        bgPreview.src = bgData;
+        bgPreview.style.display = 'block';
+        bgBox.querySelector('p').style.display = 'none';
+        updatePreviewBg();
+      };
+      reader.readAsDataURL(file);
+    }
+  });
+
+  // نوار شفافیت
+  const opacitySlider = document.getElementById('opacitySlider');
+  const opacityValue = document.getElementById('opacityValue');
+
+  opacitySlider.addEventListener('input', () => {
+    const opacity = 1 - (opacitySlider.value / 100);
+    bgOpacity = opacity;
+    document.documentElement.style.setProperty('--bg-opacity', bgOpacity);
+    opacityValue.textContent = `${opacitySlider.value}%`;
+    updatePreviewBg();
+  });
+
+  function updatePreviewBg() {
+    if (bgData) {
+      const previews = document.querySelectorAll('.preview');
+      previews.forEach(p => {
+        p.style.backgroundImage = `url('${bgData}')`;
+      });
+    }
+  }
+
+  // آپلود اکسل
+  const excelBox = document.getElementById('excelBox');
+  const excelInput = document.getElementById('excelInput');
+
+  excelBox.addEventListener('click', () => excelInput.click());
+  excelInput.addEventListener('change', e => {
+    const file = e.target.files[0];
+    if (!file) return;
+
+    const reader = new FileReader();
+    reader.onload = ev => {
+      try {
+        const data = ev.target.result;
+        let workbook, rows;
+
+        if (file.name.endsWith('.csv')) {
+          const text = ev.target.result;
+          rows = text.split('\n').map(line => line.split(',').map(c => c.trim()));
+        } else {
+          workbook = XLSX.read(data, { type: 'binary' });
+          const sheet = workbook.Sheets[workbook.SheetNames[0]];
+          rows = XLSX.utils.sheet_to_json(sheet, { header: 1 });
+        }
+
+        people = [];
+        rows.slice(1).forEach(row => {
+          if (row[0] && row[1]) {
+            people.push({
+              name: row[0].toString(),
+              code: row[1].toString(),
+              number: row[2] || globalNumber,
+              date: row[3] || globalDate,
+              text: row[4] || globalText,
+              title: row[5] || globalTitle
+            });
+          }
+        });
+
+        alert(`${people.length} نفر بارگذاری شد.`);
+      } catch (err) {
+        alert('خطا: ' + err.message);
+      }
+    };
+
+    if (file.name.endsWith('.csv')) {
+      reader.readAsText(file);
+    } else {
+      reader.readAsBinaryString(file);
+    }
+  });
+
+  function loadAndGenerate() {
+    globalTitle = document.getElementById('globalTitle').value.trim() || 'گواهی';
+    globalText = document.getElementById('globalText').value.trim();
+    globalDate = document.getElementById('globalDate').value.trim();
+    globalNumber = document.getElementById('globalNumber').value.trim();
+
+    if (!signData) return alert('عکس امضا را آپلود کنید!');
+    if (!logoData) return alert('لوگو را آپلود کنید!');
+    if (!bgData) return alert('پس‌زمینه را آپلود کنید!');
+    if (people.length === 0) return alert('اکسل را آپلود کنید!');
+
+    people.forEach(p => {
+      p.title = p.title || globalTitle;
+      p.text = p.text || globalText || '—';
+      p.date = p.date || globalDate || '—';
+      p.number = p.number || globalNumber || '—';
+    });
+
+    generateAll();
+  }
+
+  function generateAll() {
+    const output = document.getElementById('output');
+    output.innerHTML = '';
+    const template = document.getElementById('template').innerHTML;
+
+    people.forEach(p => {
+      let html = template
+        .replace(/{{عنوان}}/g, p.title)
+        .replace(/{{نام}}/g, p.name)
+        .replace(/{{کد}}/g, p.code)
+        .replace(/{{شماره}}/g, p.number)
+        .replace(/{{تاریخ}}/g, p.date)
+        .replace(/{{متن}}/g, p.text);
+
+      const div = document.createElement('div');
+      div.innerHTML = html;
+      const preview = div.querySelector('.preview');
+      preview.style.backgroundImage = `url('${bgData}')`;
+      div.querySelector('#signPhoto').src = signData;
+      div.querySelector('#logoPhoto').src = logoData;
+      output.appendChild(div);
+    });
+  }
+
+  function printAll() {
+    if (people.length === 0) return alert('داده‌ای نیست!');
+    loadAndGenerate();
+    setTimeout(() => window.print(), 800);
+  }
+
+  async function downloadAllPDF() {
+    if (people.length === 0) return alert('داده‌ای نیست!');
+    loadAndGenerate();
+    const previews = document.querySelectorAll('.preview');
+
+    for (let i = 0; i < previews.length; i++) {
+      const canvas = await html2canvas(previews[i], { scale: 3, useCORS: true });
+      const imgData = canvas.toDataURL('image/png');
+      const pdf = new jsPDF('p', 'mm', 'a5');
+      const w = pdf.internal.pageSize.getWidth();
+      const h = pdf.internal.pageSize.getHeight();
+      pdf.addImage(imgData, 'PNG', 0, 0, w, h);
+      pdf.save(`${people[i].name.replace(/ /g, '_')}.pdf`);
+    }
+    alert('دانلود PDF تمام شد!');
+  }
+
+  // دانلود همه در یک فایل ZIP
+  async function downloadAllAsZIP() {
+    if (people.length === 0) return alert('داده‌ای نیست!');
+    loadAndGenerate();
+    const previews = document.querySelectorAll('.preview');
+    const zip = new JSZip();
+
+    for (let i = 0; i < previews.length; i++) {
+      const canvas = await html2canvas(previews[i], { scale: 3, useCORS: true });
+      const imgData = canvas.toDataURL('image/png').split(',')[1]; // فقط base64
+      zip.file(`${people[i].name.replace(/ /g, '_')}.png`, imgData, { base64: true });
+    }
+
+    try {
+      const content = await zip.generateAsync({ type: 'blob' });
+      const url = URL.createObjectURL(content);
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = 'گواهی_ها_کامل.zip';
+      document.body.appendChild(a);
+      a.click();
+      document.body.removeChild(a);
+      URL.revokeObjectURL(url);
+      alert('همه گواهی‌ها در یک فایل ZIP دانلود شد!');
+    } catch (err) {
+      alert('خطا در ساخت ZIP: ' + err.message);
+    }
+  }
+</script>
+
+</body>
+</html>
